@@ -1,0 +1,2067 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Macoş & Damoş • Ümraniye Protokolü ✈️</title>
+  <style>
+    :root {
+      --bg-dark: #16110d;
+      --bg-card: rgba(34, 25, 19, 0.95);
+      --orange-main: #f97316;
+      --orange-deep: #ea580c;
+      --yellow-main: #facc15;
+      --yellow-soft: #fde047;
+      --cream: #fffbeb;
+      --muted: #d6c7b8;
+      --border-warm: rgba(251, 191, 36, 0.28);
+      --danger: #ef4444;
+      --success: #22c55e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(circle at 15% 20%, rgba(249, 115, 22, 0.22), transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(250, 204, 21, 0.18), transparent 45%),
+        linear-gradient(145deg, #140f0c 0%, #241912 50%, #17120e 100%);
+      color: var(--cream);
+      padding: 16px;
+      overflow-x: hidden;
+      transition: padding-top 0.35s ease;
+    }
+
+    body.alarm-active {
+      padding-top: 74px;
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* --- EKRAN TEPESİ SİRENLER (4. AŞAMA) --- */
+    .top-sirens {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 68px;
+      display: none;
+      justify-content: space-around;
+      align-items: flex-start;
+      padding: 6px 16px 0;
+      pointer-events: none;
+      z-index: 1000;
+      background: linear-gradient(180deg, rgba(239, 68, 68, 0.28) 0%, rgba(249, 115, 22, 0.08) 65%, transparent 100%);
+    }
+
+    .top-sirens.active {
+      display: flex;
+    }
+
+    .siren-unit {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .siren-beam {
+      position: absolute;
+      top: 16px;
+      width: 130px;
+      height: 62px;
+      border-radius: 50%;
+      filter: blur(12px);
+      opacity: 0.25;
+      pointer-events: none;
+    }
+
+    .siren-unit.red .siren-beam {
+      background: radial-gradient(circle, rgba(239, 68, 68, 0.95) 0%, transparent 72%);
+      animation: sirenFlashRed 0.9s infinite alternate ease-in-out;
+    }
+
+    .siren-unit.amber .siren-beam {
+      background: radial-gradient(circle, rgba(250, 204, 21, 0.95) 0%, transparent 72%);
+      animation: sirenFlashAmber 0.9s infinite alternate-reverse ease-in-out;
+    }
+
+    .siren-dome {
+      width: 32px;
+      height: 26px;
+      border-radius: 16px 16px 4px 4px;
+      position: relative;
+      z-index: 2;
+      border: 1.5px solid rgba(255, 255, 255, 0.45);
+    }
+
+    .siren-unit.red .siren-dome {
+      background: radial-gradient(circle at 35% 30%, #fca5a5, #ef4444 65%, #991b1b);
+      box-shadow: 0 0 18px rgba(239, 68, 68, 0.9);
+      animation: domeGlowRed 0.9s infinite alternate;
+    }
+
+    .siren-unit.amber .siren-dome {
+      background: radial-gradient(circle at 35% 30%, #fef08a, #f97316 65%, #9a3412);
+      box-shadow: 0 0 18px rgba(250, 204, 21, 0.9);
+      animation: domeGlowAmber 0.9s infinite alternate-reverse;
+    }
+
+    .siren-base {
+      width: 40px;
+      height: 7px;
+      border-radius: 3px;
+      background: #292524;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      z-index: 2;
+    }
+
+    @keyframes sirenFlashRed {
+      0% { opacity: 0.15; transform: scale(0.85); }
+      100% { opacity: 0.95; transform: scale(1.25); }
+    }
+
+    @keyframes sirenFlashAmber {
+      0% { opacity: 0.15; transform: scale(0.85); }
+      100% { opacity: 0.95; transform: scale(1.25); }
+    }
+
+    @keyframes domeGlowRed {
+      0% { filter: brightness(0.75); }
+      100% { filter: brightness(1.45); }
+    }
+
+    @keyframes domeGlowAmber {
+      0% { filter: brightness(0.75); }
+      100% { filter: brightness(1.45); }
+    }
+
+    .container {
+      background: var(--bg-card);
+      border: 1px solid var(--border-warm);
+      border-radius: 24px;
+      padding: 26px 22px;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 30px rgba(249, 115, 22, 0.12);
+      text-align: center;
+      position: relative;
+      transition: transform 0.5s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+    }
+
+    .container.alarm-mode {
+      border-color: rgba(239, 68, 68, 0.75);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6), 0 0 35px rgba(239, 68, 68, 0.32);
+      animation: alarmPulse 1.6s infinite ease-in-out;
+    }
+
+    @keyframes alarmPulse {
+      0%, 100% { border-color: rgba(239, 68, 68, 0.55); }
+      50% { border-color: rgba(250, 204, 21, 0.85); }
+    }
+
+    .stage {
+      display: none;
+      animation: fadeIn 0.85s ease forwards;
+    }
+
+    .stage.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+
+    .shake {
+      animation: shake 0.5s ease;
+    }
+
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.1px;
+      text-transform: uppercase;
+      color: var(--yellow-soft);
+      background: rgba(249, 115, 22, 0.18);
+      border: 1px solid rgba(250, 204, 21, 0.3);
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .step-badge.danger-badge {
+      color: #fecaca;
+      background: rgba(239, 68, 68, 0.22);
+      border-color: rgba(248, 113, 113, 0.5);
+    }
+
+    h1 {
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.3;
+      margin-bottom: 8px;
+      background: linear-gradient(90deg, #fde047, #fb923c);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    p.desc {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-bottom: 18px;
+    }
+
+    /* --- ARA SAHNE (SAHNE GEÇİŞLERİ - SADECE BUTONLA GEÇİŞ) --- */
+    .transition-icon {
+      font-size: 48px;
+      margin: 8px 0 12px;
+      display: inline-block;
+      animation: pulseSoft 2.4s infinite ease-in-out;
+    }
+
+    @keyframes pulseSoft {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.07); }
+    }
+
+    .transition-card {
+      background: rgba(249, 115, 22, 0.12);
+      border: 1px solid rgba(250, 204, 21, 0.38);
+      border-radius: 18px;
+      padding: 20px 16px;
+      margin: 14px 0 22px;
+      font-size: 15px;
+      line-height: 1.65;
+      color: var(--cream);
+      font-weight: 500;
+    }
+
+    .btn-continue {
+      width: 100%;
+      background: linear-gradient(135deg, var(--orange-main), var(--yellow-main));
+      color: #1c130d;
+      border: none;
+      border-radius: 14px;
+      padding: 14px 22px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(249, 115, 22, 0.3);
+      transition: all 0.35s ease;
+    }
+
+    .btn-continue:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn-continue:not(:disabled):hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 26px rgba(249, 115, 22, 0.45);
+    }
+
+    /* --- 1. PERDE: ŞİFRE KİLİDİ --- */
+    .lock-icon {
+      font-size: 38px;
+      margin-bottom: 8px;
+      display: inline-block;
+      transition: transform 0.4s ease;
+    }
+
+    .pin-display {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .pin-dot {
+      width: 48px;
+      height: 54px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 2px solid rgba(250, 204, 21, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--yellow-main);
+      transition: all 0.3s ease;
+    }
+
+    .pin-dot.filled {
+      border-color: var(--orange-main);
+      background: rgba(249, 115, 22, 0.16);
+      transform: scale(1.04);
+    }
+
+    .pin-dot.error {
+      border-color: var(--danger);
+      color: #fca5a5;
+    }
+
+    .pin-dot.success {
+      border-color: var(--success);
+      color: #86efac;
+      background: rgba(34, 197, 94, 0.16);
+    }
+
+    .pin-status {
+      min-height: 38px;
+      font-size: 13px;
+      color: #fde047;
+      margin-bottom: 12px;
+      font-weight: 500;
+      line-height: 1.4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      max-width: 280px;
+      margin: 0 auto 14px;
+    }
+
+    .key-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(251, 191, 36, 0.2);
+      color: var(--cream);
+      font-size: 20px;
+      font-weight: 700;
+      padding: 13px 0;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .key-btn:hover {
+      background: rgba(249, 115, 22, 0.22);
+      border-color: var(--orange-main);
+    }
+
+    .key-btn:active {
+      transform: scale(0.95);
+    }
+
+    .key-btn.action {
+      font-size: 13px;
+      color: var(--yellow-soft);
+      background: rgba(250, 204, 21, 0.08);
+    }
+
+    .btn-unlock {
+      width: 100%;
+      max-width: 280px;
+      background: linear-gradient(135deg, var(--orange-main), var(--yellow-main));
+      color: #1c130d;
+      border: none;
+      border-radius: 14px;
+      padding: 13px 20px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .btn-unlock:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* --- 2. PERDE: UYUM TESTİ (YAZILI CEVAP KUTULU) --- */
+    .quiz-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--yellow-soft);
+      margin-bottom: 12px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(250, 204, 21, 0.2);
+    }
+
+    .quiz-question {
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.5;
+      color: var(--cream);
+      background: rgba(249, 115, 22, 0.12);
+      border: 1px solid rgba(250, 204, 21, 0.3);
+      border-radius: 16px;
+      padding: 18px 14px;
+      margin-bottom: 14px;
+      transition: all 0.3s ease;
+    }
+
+    .math-formula {
+      margin-top: 10px;
+      padding: 12px 10px;
+      border-radius: 12px;
+      background: rgba(18, 13, 10, 0.75);
+      border: 1px dashed rgba(250, 204, 21, 0.35);
+      font-family: "Times New Roman", Georgia, serif;
+      font-size: 14.5px;
+      color: #fde047;
+      line-height: 1.6;
+      letter-spacing: 0.3px;
+    }
+
+    .quiz-input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .quiz-input {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: rgba(18, 13, 10, 0.85);
+      border: 1.5px solid rgba(250, 204, 21, 0.35);
+      color: var(--cream);
+      font-size: 16px;
+      font-weight: 600;
+      text-align: center;
+      outline: none;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .quiz-input::placeholder {
+      color: rgba(214, 199, 184, 0.55);
+      font-weight: 500;
+    }
+
+    .quiz-input:focus {
+      border-color: var(--orange-main);
+      box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.22);
+    }
+
+    .btn-quiz-submit {
+      width: 100%;
+      background: linear-gradient(135deg, var(--orange-main), var(--yellow-main));
+      color: #1c130d;
+      border: none;
+      border-radius: 14px;
+      padding: 13px 20px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .btn-quiz-submit:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+
+    .btn-quiz-submit:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .quiz-feedback {
+      min-height: 48px;
+      font-size: 13.5px;
+      font-weight: 600;
+      line-height: 1.45;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 12px;
+      border-radius: 12px;
+    }
+
+    /* --- 3. PERDE: YAKALAMA OYUNU --- */
+    .hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--yellow-soft);
+    }
+
+    .progress-wrap {
+      width: 100%;
+      height: 12px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 12px;
+      border: 1px solid rgba(250, 204, 21, 0.2);
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--orange-main), var(--yellow-main));
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1.5px solid rgba(249, 115, 22, 0.4);
+      background: #120d0a;
+      touch-action: none;
+    }
+
+    canvas#gameCanvas {
+      display: block;
+      width: 100%;
+      height: 360px;
+    }
+
+    .game-hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+
+    /* --- 4. PERDE: R.E.P.O. ACİL DURUM SİMÜLASYONU --- */
+    .repo-alert-box {
+      background: rgba(239, 68, 68, 0.16);
+      border: 1.5px solid rgba(248, 113, 113, 0.55);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      color: #fecaca;
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    .repo-steps-indicator {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .repo-step-pill {
+      flex: 1;
+      padding: 7px 6px;
+      border-radius: 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(251, 191, 36, 0.2);
+      color: var(--muted);
+      transition: all 0.3s ease;
+    }
+
+    .repo-step-pill.done {
+      background: rgba(34, 197, 94, 0.22);
+      border-color: var(--success);
+      color: #86efac;
+    }
+
+    .repo-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-bottom: 12px;
+    }
+
+    .repo-btn {
+      background: rgba(249, 115, 22, 0.16);
+      border: 1.5px solid rgba(250, 204, 21, 0.35);
+      color: var(--cream);
+      padding: 13px 8px;
+      border-radius: 14px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .repo-btn:hover:not(:disabled) {
+      background: rgba(249, 115, 22, 0.3);
+      border-color: var(--yellow-main);
+      transform: translateY(-1px);
+    }
+
+    .repo-btn.completed {
+      background: rgba(34, 197, 94, 0.2);
+      border-color: var(--success);
+      color: #86efac;
+      cursor: default;
+    }
+
+    .repo-status {
+      min-height: 44px;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.4;
+      color: var(--yellow-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      margin-bottom: 14px;
+    }
+
+    /* --- R.E.P.O. KARAKTER SAHNESİ (4. AŞAMA ALT KISIM) --- */
+    .repo-stage-floor {
+      position: relative;
+      background: linear-gradient(180deg, rgba(18, 13, 10, 0.65) 0%, rgba(249, 115, 22, 0.12) 100%);
+      border: 1px solid rgba(250, 204, 21, 0.25);
+      border-radius: 16px;
+      padding: 12px 10px 8px;
+      overflow: hidden;
+    }
+
+    .repo-floor-label {
+      font-size: 10.5px;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: rgba(253, 224, 71, 0.7);
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+
+    .repo-crew {
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-end;
+      min-height: 98px;
+      position: relative;
+    }
+
+    .semibot-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: transform 0.5s ease;
+    }
+
+    .semibot-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-top: 4px;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .bot-shiver {
+      animation: botShiver 0.22s infinite alternate ease-in-out;
+    }
+
+    .bot-bounce {
+      animation: botBounce 1.1s infinite ease-in-out;
+    }
+
+    .bot-crash {
+      animation: botCrash 0.55s ease;
+    }
+
+    .repo-crew.hug-mode .damos-bot {
+      transform: translateX(26px);
+    }
+
+    .repo-crew.hug-mode .macos-bot {
+      transform: translateX(-26px);
+    }
+
+    .hug-heart {
+      position: absolute;
+      top: 4px;
+      left: 50%;
+      transform: translateX(-50%) scale(0);
+      font-size: 24px;
+      opacity: 0;
+      transition: all 0.4s ease;
+    }
+
+    .repo-crew.hug-mode .hug-heart {
+      transform: translateX(-50%) scale(1.15);
+      opacity: 1;
+    }
+
+    @keyframes botShiver {
+      0% { transform: translateX(-2.5px) rotate(-1.5deg); }
+      100% { transform: translateX(2.5px) rotate(1.5deg); }
+    }
+
+    @keyframes botBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    @keyframes botCrash {
+      0% { transform: rotate(0deg) translateY(0); }
+      30% { transform: rotate(-18deg) translateY(-10px); }
+      65% { transform: rotate(14deg) translateY(3px); }
+      100% { transform: rotate(0deg) translateY(0); }
+    }
+
+    /* --- 5. PERDE: KAÇAN BUTON --- */
+    .persuasion-box {
+      min-height: 74px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(250, 204, 21, 0.1);
+      border: 1px dashed rgba(250, 204, 21, 0.45);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 24px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--yellow-soft);
+      line-height: 1.45;
+      transition: all 0.35s ease;
+    }
+
+    .choice-buttons {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      min-height: 54px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--orange-main), var(--yellow-main));
+      color: #1c130d;
+      border: none;
+      border-radius: 14px;
+      padding: 14px 26px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(249, 115, 22, 0.35);
+      transition: transform 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(249, 115, 22, 0.5);
+    }
+
+    .btn-no {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--cream);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 14px;
+      padding: 14px 24px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: left 0.35s ease, top 0.35s ease, transform 0.35s ease, background 0.35s ease;
+      user-select: none;
+    }
+
+    /* --- 6. PERDE: BİLET & WHATSAPP --- */
+    .ticket {
+      background: linear-gradient(160deg, rgba(249, 115, 22, 0.16), rgba(250, 204, 21, 0.1));
+      border: 1.5px solid rgba(250, 204, 21, 0.45);
+      border-radius: 20px;
+      padding: 20px 18px;
+      text-align: left;
+      position: relative;
+      margin-bottom: 18px;
+    }
+
+    .ticket-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px dashed rgba(250, 204, 21, 0.35);
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+
+    .ticket-route {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: var(--yellow-main);
+    }
+
+    .ticket-msg {
+      font-size: 14.5px;
+      line-height: 1.55;
+      color: var(--cream);
+      margin-bottom: 16px;
+      font-weight: 500;
+    }
+
+    .time-options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .time-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(22, 17, 13, 0.75);
+      border: 1.5px solid rgba(251, 191, 36, 0.25);
+      color: var(--cream);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .time-option:hover {
+      border-color: var(--orange-main);
+    }
+
+    .time-option.selected {
+      background: rgba(249, 115, 22, 0.25);
+      border-color: var(--yellow-main);
+      color: var(--yellow-soft);
+      box-shadow: 0 0 15px rgba(250, 204, 21, 0.2);
+    }
+
+    .radio-circle {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid var(--yellow-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .time-option.selected .radio-circle::after {
+      content: "";
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--yellow-main);
+    }
+
+    .btn-whatsapp {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      padding: 15px 20px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 800;
+      text-decoration: none;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(34, 197, 94, 0.35);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .btn-whatsapp:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px rgba(34, 197, 94, 0.45);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- 4. AŞAMA TEPE SİRENLERİ -->
+  <div class="top-sirens" id="topSirens">
+    <div class="siren-unit red">
+      <div class="siren-beam"></div>
+      <div class="siren-dome"></div>
+      <div class="siren-base"></div>
+    </div>
+    <div class="siren-unit amber">
+      <div class="siren-beam"></div>
+      <div class="siren-dome"></div>
+      <div class="siren-base"></div>
+    </div>
+    <div class="siren-unit red">
+      <div class="siren-beam"></div>
+      <div class="siren-dome"></div>
+      <div class="siren-base"></div>
+    </div>
+  </div>
+
+  <div class="container" id="mainCard">
+
+    <!-- 1. PERDE: ŞİFRE KİLİDİ -->
+    <div class="stage active" id="stage1">
+      <div class="step-badge">1. Aşama • Güvenlik Kilidi</div>
+      <div class="lock-icon" id="lockIcon">🔒</div>
+      <h1>Ümraniye Giriş Kapısı</h1>
+      <p class="desc">Hoş geldin Macoş! Damoş’un yanına geçmek için 4 haneli gizli şifreyi çöz ve kilidi aç.</p>
+
+      <div class="pin-display" id="pinDisplay">
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+      </div>
+
+      <div class="pin-status" id="pinStatus">İpucu: Yanlış denemelerde sistem sana küçük ipuçları verir 🤭</div>
+
+      <div class="keypad" id="keypadGrid"></div>
+
+      <button class="btn-unlock" id="unlockBtn" onclick="checkPin()" disabled>Kilidi Aç 🔓</button>
+    </div>
+
+    <!-- ARA SAHNE (SAHNE GEÇİŞLERİ - SADECE BUTONLA GEÇİŞ) -->
+    <div class="stage" id="transitionStage">
+      <div class="step-badge" id="transBadge">Sahne Geçişi</div>
+      <div class="transition-icon" id="transIcon">🥺❄️</div>
+      <h1 id="transTitle">Küçük Bir Hatırlatma...</h1>
+      <div class="transition-card" id="transMessage"></div>
+      <button class="btn-continue" id="transContinueBtn" onclick="finishTransitionNow()">Devam Et →</button>
+    </div>
+
+    <!-- 2. PERDE: MACOŞ & DAMOŞ UYUM TESTİ -->
+    <div class="stage" id="stageQuiz">
+      <div class="step-badge">2. Aşama • Macoş & Damoş Uyum Testi</div>
+      <h1>Bakalım Damoş’u Ne Kadar Tanıyorsun?</h1>
+
+      <div class="quiz-meta">
+        <span id="quizProgress">Soru 1 / 3</span>
+        <span id="scoreBalanceText">Ceza: +0 dk • Ödül: +0 dk</span>
+      </div>
+
+      <div class="quiz-question" id="quizQuestionBox"></div>
+
+      <div class="quiz-input-group">
+        <input
+          type="text"
+          id="quizInput"
+          class="quiz-input"
+          placeholder="Cevabını buraya yaz..."
+          autocomplete="off"
+          autocapitalize="none"
+        />
+        <button class="btn-quiz-submit" id="quizSubmitBtn" onclick="submitQuizAnswer()">Cevabı Onayla ✓</button>
+      </div>
+
+      <div class="quiz-feedback" id="quizFeedback"></div>
+    </div>
+
+    <!-- 3. PERDE: YAKALAMA OYUNU -->
+    <div class="stage" id="stageCatch">
+      <div class="step-badge">3. Aşama • Hafta Sonu Hazırlığı</div>
+      <h1>Konfor Seviyesini Doldur</h1>
+      <p class="desc">Sakin sakin güzellikleri topla, engellerden kaç Macoş! Hedef: 200 Puan</p>
+
+      <div class="hud">
+        <span id="scoreText">Puan: 0 / 200</span>
+        <span id="lastCatchText">Hazır mısın?</span>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+
+      <div class="canvas-wrap" id="canvasWrap">
+        <canvas id="gameCanvas"></canvas>
+      </div>
+      <p class="game-hint">Parmağını sürükleyerek veya yön tuşlarıyla sağa-sola hareket et</p>
+    </div>
+
+    <!-- 4. PERDE: R.E.P.O. ACİL DURUM SİMÜLASYONU -->
+    <div class="stage" id="stageRepo">
+      <div class="step-badge danger-badge">🚨 4. Aşama • R.E.P.O. Acil Durum Modu</div>
+      <h1>Sistem Alarmı Devrede!</h1>
+
+      <div class="repo-alert-box">
+        🚨 Kritik Uyarı: Damoş üşüdü ve sırtı feci kaşınıyor!
+      </div>
+
+      <p class="desc" style="margin-bottom: 10px; font-size: 13px;">
+        Krizi çözmek için 3 adımı <strong>doğru sırayla</strong> uygula (önce ortamı ısıt, sonra kaşıntıyı çöz, en son sarıl):
+      </p>
+
+      <div class="repo-steps-indicator">
+        <div class="repo-step-pill" id="pill1">1. Isıtma</div>
+        <div class="repo-step-pill" id="pill2">2. Kaşıma</div>
+        <div class="repo-step-pill" id="pill3">3. Sarılma</div>
+      </div>
+
+      <div class="repo-actions" id="repoButtonsGrid"></div>
+
+      <div class="repo-status" id="repoStatus">
+        🪳 Araç beklemede... İlk hamleni dikkatli seç Macoş!
+      </div>
+
+      <!-- R.E.P.O. KARAKTERLERİ -->
+      <div class="repo-stage-floor">
+        <div class="repo-floor-label">R.E.P.O. Kurtarma Ekibi • Canlı Durum</div>
+        <div class="repo-crew" id="repoCrew">
+          <div class="hug-heart">🧡</div>
+
+          <!-- Damoş Semibot (Turuncu) -->
+          <div class="semibot-wrap damos-bot bot-shiver" id="damosBot">
+            <svg width="68" height="74" viewBox="0 0 80 86" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Anten -->
+              <line x1="40" y1="4" x2="40" y2="14" stroke="#facc15" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="40" cy="4" r="4" fill="#fde047"/>
+              <!-- Üst Kafa (Semibot) -->
+              <rect x="20" y="13" width="40" height="24" rx="12" fill="#f97316" stroke="#fed7aa" stroke-width="2"/>
+              <!-- Kocaman R.E.P.O. Gözleri -->
+              <circle cx="31" cy="24" r="7.5" fill="#ffffff" stroke="#1c1917" stroke-width="1.5"/>
+              <circle cx="49" cy="24" r="8.5" fill="#ffffff" stroke="#1c1917" stroke-width="1.5"/>
+              <circle cx="32.5" cy="24.5" r="3" fill="#09090b"/>
+              <circle cx="47.5" cy="23.5" r="3.4" fill="#09090b"/>
+              <!-- Çene/Ağız Çizgisi -->
+              <rect x="22" y="39" width="36" height="26" rx="10" fill="#ea580c" stroke="#fed7aa" stroke-width="2"/>
+              <path id="damosMouth" d="M31 44 Q35 41 40 44 Q45 47 49 44" stroke="#fffbeb" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+              <!-- Kollar -->
+              <rect x="11" y="42" width="8" height="16" rx="4" fill="#fb923c"/>
+              <rect x="61" y="42" width="8" height="16" rx="4" fill="#fb923c"/>
+              <!-- Bacaklar -->
+              <rect x="27" y="66" width="9" height="12" rx="4" fill="#9a3412"/>
+              <rect x="44" y="66" width="9" height="12" rx="4" fill="#9a3412"/>
+              <!-- Üşüme / Kaşıntı Efektleri -->
+              <g id="damosColdMarks">
+                <text x="4" y="22" font-size="12">❄️</text>
+                <text x="63" y="20" font-size="11">⚡</text>
+              </g>
+            </svg>
+            <span class="semibot-tag" id="damosTag" style="color: #fdba74;">Damoş Bot 🥶</span>
+          </div>
+
+          <!-- Mini R.E.P.O. Ganimet Arabası -->
+          <div class="semibot-wrap bot-bounce" id="repoCart">
+            <svg width="54" height="58" viewBox="0 0 64 68" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Ganimetler (Kahve & Kalp) -->
+              <circle cx="24" cy="22" r="7" fill="#facc15"/>
+              <rect x="33" y="16" width="12" height="13" rx="3" fill="#fb923c"/>
+              <!-- Sepet Gövdesi -->
+              <rect x="12" y="27" width="40" height="20" rx="5" fill="#44403c" stroke="#facc15" stroke-width="2"/>
+              <line x1="22" y1="27" x2="22" y2="47" stroke="#facc15" stroke-width="1.5"/>
+              <line x1="32" y1="27" x2="32" y2="47" stroke="#facc15" stroke-width="1.5"/>
+              <line x1="42" y1="27" x2="42" y2="47" stroke="#facc15" stroke-width="1.5"/>
+              <!-- Tekerlekler -->
+              <circle cx="20" cy="53" r="6" fill="#1c1917" stroke="#fde047" stroke-width="2"/>
+              <circle cx="44" cy="53" r="6" fill="#1c1917" stroke="#fde047" stroke-width="2"/>
+            </svg>
+            <span class="semibot-tag" style="color: #fde047;">R.E.P.O. Cart</span>
+          </div>
+
+          <!-- Macoş Semibot (Mavi-Turkuaz) -->
+          <div class="semibot-wrap macos-bot bot-bounce" id="macosBot">
+            <svg width="68" height="74" viewBox="0 0 80 86" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Anten -->
+              <line x1="40" y1="4" x2="40" y2="14" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="40" cy="4" r="4" fill="#7dd3fc"/>
+              <!-- Üst Kafa -->
+              <rect x="20" y="13" width="40" height="24" rx="12" fill="#0284c7" stroke="#bae6fd" stroke-width="2"/>
+              <!-- Kocaman R.E.P.O. Gözleri -->
+              <circle cx="31" cy="24" r="8.5" fill="#ffffff" stroke="#1c1917" stroke-width="1.5"/>
+              <circle cx="49" cy="24" r="7.5" fill="#ffffff" stroke="#1c1917" stroke-width="1.5"/>
+              <circle cx="29" cy="24" r="3.4" fill="#09090b"/>
+              <circle cx="47" cy="24" r="3" fill="#09090b"/>
+              <!-- Gövde -->
+              <rect x="22" y="39" width="36" height="26" rx="10" fill="#0369a1" stroke="#bae6fd" stroke-width="2"/>
+              <path d="M32 45 Q40 50 48 45" stroke="#e0f2fe" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+              <!-- Kollar -->
+              <rect x="11" y="42" width="8" height="16" rx="4" fill="#38bdf8"/>
+              <rect x="61" y="42" width="8" height="16" rx="4" fill="#38bdf8"/>
+              <!-- Bacaklar -->
+              <rect x="27" y="66" width="9" height="12" rx="4" fill="#075985"/>
+              <rect x="44" y="66" width="9" height="12" rx="4" fill="#075985"/>
+            </svg>
+            <span class="semibot-tag" id="macosTag" style="color: #7dd3fc;">Macoş Bot 🦸‍♂️</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. PERDE: KAÇAN BUTON -->
+    <div class="stage" id="stageDecision">
+      <div class="step-badge">5. Aşama • Kritik Karar</div>
+      <h1>Tüm Krizler Çözüldü! Şimdi Esas Soru:</h1>
+      <p class="desc">Bu hafta sonu gelip Damoş’ta kalıyor musun?</p>
+
+      <div class="persuasion-box" id="persuasionBox">
+        Gelmezsen Damoş çok üzülüp yalnız hisseder, en kötüsü de üşür... Cevabını dikkatli seç Macoş 🥺
+      </div>
+
+      <div class="choice-buttons">
+        <button class="btn-primary" id="yesBtn" onclick="goToTicket()">Evet, geliyorum 🧡</button>
+        <button class="btn-no" id="noBtn">Hayır</button>
+      </div>
+    </div>
+
+    <!-- 6. PERDE: BİLET & WHATSAPP -->
+    <div class="stage" id="stageTicket">
+      <div class="step-badge">Onaylandı • VIP Bilet</div>
+      <h1>İyi Ki Doğru Kararı Verdin Canoş!</h1>
+
+      <div class="ticket">
+        <div class="ticket-header">
+          <span class="ticket-route">✈️ MACOŞ → DAMOŞ FIRST CLASS</span>
+          <span style="font-size: 18px;">🧡</span>
+        </div>
+
+        <p class="ticket-msg">
+          Biletiniz kesilmiştir. Giriş saati olarak iki seçenekten birini seçiniz ve pilotumuza (slm ben yani) iletiniz.
+        </p>
+
+        <div class="time-options">
+          <div class="time-option" id="optA" onclick="selectTime('a: cuma iş çıkışı', 'optA')">
+            <div class="radio-circle"></div>
+            <span>a: cuma iş çıkışı</span>
+          </div>
+          <div class="time-option" id="optB" onclick="selectTime('b: cmt akşam', 'optB')">
+            <div class="radio-circle"></div>
+            <span>b: cmt akşam</span>
+          </div>
+        </div>
+      </div>
+
+      <a class="btn-whatsapp" id="waLink" href="https://api.whatsapp.com/send?text=tm%20geliom%20kaptan%C4%B1m" target="_blank" rel="noopener">
+        <span>💬</span>
+        <span>Pilotun Damoş'a İlet (WhatsApp)</span>
+      </a>
+    </div>
+
+  </div>
+
+  <script>
+    /* ================= KONFETİ MOTORU ================= */
+    const confettiCanvas = document.getElementById("confettiCanvas");
+    const confettiCtx = confettiCanvas.getContext("2d");
+    let confettiParticles = [];
+    let confettiAnimating = false;
+
+    function launchConfetti() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+      const colors = ["#f97316", "#facc15", "#fde047", "#fb923c", "#ef4444", "#ffffff", "#22c55e"];
+
+      for (let i = 0; i < 140; i++) {
+        confettiParticles.push({
+          x: window.innerWidth / 2 + (Math.random() - 0.5) * 140,
+          y: window.innerHeight * 0.45,
+          vx: (Math.random() - 0.5) * 14,
+          vy: (Math.random() - 1.1) * 14 - 3,
+          size: Math.random() * 8 + 5,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rotation: Math.random() * 360,
+          rotSpeed: (Math.random() - 0.5) * 12,
+          alpha: 1
+        });
+      }
+
+      if (!confettiAnimating) {
+        confettiAnimating = true;
+        requestAnimationFrame(updateConfetti);
+      }
+    }
+
+    function updateConfetti() {
+      confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+
+      for (let i = confettiParticles.length - 1; i >= 0; i--) {
+        const p = confettiParticles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.35;
+        p.vx *= 0.99;
+        p.rotation += p.rotSpeed;
+        p.alpha -= 0.008;
+
+        if (p.alpha <= 0 || p.y > confettiCanvas.height + 30) {
+          confettiParticles.splice(i, 1);
+          continue;
+        }
+
+        confettiCtx.save();
+        confettiCtx.globalAlpha = p.alpha;
+        confettiCtx.translate(p.x, p.y);
+        confettiCtx.rotate((p.rotation * Math.PI) / 180);
+        confettiCtx.fillStyle = p.color;
+        confettiCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+        confettiCtx.restore();
+      }
+
+      if (confettiParticles.length > 0) {
+        requestAnimationFrame(updateConfetti);
+      } else {
+        confettiAnimating = false;
+      }
+    }
+
+    /* ================= SAHNE GEÇİŞ YÖNETİCİSİ ================= */
+    let activeNextCallback = null;
+
+    function switchStage(stageId) {
+      document.querySelectorAll(".stage").forEach(s => s.classList.remove("active"));
+      document.getElementById(stageId).classList.add("active");
+    }
+
+    function playTransition({ badge, icon, title, message, onComplete }) {
+      activeNextCallback = onComplete;
+
+      document.getElementById("transBadge").textContent = badge;
+      document.getElementById("transIcon").textContent = icon;
+      document.getElementById("transTitle").textContent = title;
+      document.getElementById("transMessage").textContent = message;
+
+      const btn = document.getElementById("transContinueBtn");
+      btn.disabled = true;
+      btn.textContent = "Önce oku bakalım...";
+
+      switchStage("transitionStage");
+
+      setTimeout(() => {
+        btn.disabled = false;
+        btn.textContent = "Devam Et →";
+      }, 1300);
+    }
+
+    function finishTransitionNow() {
+      const btn = document.getElementById("transContinueBtn");
+      if (btn.disabled) return;
+      if (activeNextCallback) {
+        const cb = activeNextCallback;
+        activeNextCallback = null;
+        cb();
+      }
+    }
+
+    /* ================= 1. PERDE: ŞİFRE KİLİDİ ================= */
+    const TARGET_PIN = "2336";
+    let currentPin = "";
+    let pinLocked = false;
+    let pinAttempts = 0;
+
+    const pinDots = document.querySelectorAll(".pin-dot");
+    const pinStatus = document.getElementById("pinStatus");
+    const lockIcon = document.getElementById("lockIcon");
+    const mainCard = document.getElementById("mainCard");
+    const unlockBtn = document.getElementById("unlockBtn");
+    const keypadGrid = document.getElementById("keypadGrid");
+
+    function renderKeypad(shuffled = false) {
+      let digits = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"];
+      if (shuffled) {
+        for (let i = digits.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [digits[i], digits[j]] = [digits[j], digits[i]];
+        }
+      }
+
+      keypadGrid.innerHTML = "";
+      for (let i = 0; i < 9; i++) {
+        const d = digits[i];
+        keypadGrid.innerHTML += `<button class="key-btn" onclick="pressDigit('${d}')">${d}</button>`;
+      }
+      keypadGrid.innerHTML += `<button class="key-btn action" onclick="clearPin()">Temizle</button>`;
+      keypadGrid.innerHTML += `<button class="key-btn" onclick="pressDigit('${digits[9]}')">${digits[9]}</button>`;
+      keypadGrid.innerHTML += `<button class="key-btn action" onclick="deleteDigit()">Sil</button>`;
+    }
+
+    renderKeypad(false);
+
+    function updatePinUI(state = "") {
+      pinDots.forEach((dot, idx) => {
+        dot.classList.remove("filled", "error", "success");
+        if (idx < currentPin.length) {
+          dot.textContent = currentPin[idx];
+          dot.classList.add("filled");
+          if (state) dot.classList.add(state);
+        } else {
+          dot.textContent = "";
+        }
+      });
+      unlockBtn.disabled = currentPin.length !== 4 || pinLocked;
+    }
+
+    function pressDigit(digit) {
+      if (pinLocked || currentPin.length >= 4) return;
+      currentPin += digit;
+      updatePinUI();
+    }
+
+    function deleteDigit() {
+      if (pinLocked || currentPin.length === 0) return;
+      currentPin = currentPin.slice(0, -1);
+      updatePinUI();
+    }
+
+    function clearPin() {
+      if (pinLocked) return;
+      currentPin = "";
+      updatePinUI();
+    }
+
+    function getPinFeedback(guess, target) {
+      let exact = 0;
+      let misplaced = 0;
+      const targetUsed = [false, false, false, false];
+      const guessUsed = [false, false, false, false];
+
+      for (let i = 0; i < 4; i++) {
+        if (guess[i] === target[i]) {
+          exact++;
+          targetUsed[i] = true;
+          guessUsed[i] = true;
+        }
+      }
+
+      for (let i = 0; i < 4; i++) {
+        if (guessUsed[i]) continue;
+        for (let j = 0; j < 4; j++) {
+          if (!targetUsed[j] && guess[i] === target[j]) {
+            misplaced++;
+            targetUsed[j] = true;
+            break;
+          }
+        }
+      }
+      return { exact, misplaced };
+    }
+
+    function checkPin() {
+      if (pinLocked || currentPin.length !== 4) return;
+      pinLocked = true;
+      unlockBtn.disabled = true;
+
+      if (currentPin === TARGET_PIN) {
+        updatePinUI("success");
+        lockIcon.textContent = "🔓";
+        pinStatus.style.color = "#86efac";
+        pinStatus.textContent = "Şifre doğru! Damoş’un kapısı açıldı...";
+        setTimeout(() => {
+          playTransition({
+            badge: "Ara Sahne • Küçük Bir Uyarı",
+            icon: "🥺❄️",
+            title: "İçeri Girdin Macoş Ama Bilmen Gereken Bir Şey Var",
+            message: "Bu hafta sonu gelmezsen Damoş evde tek başına kalıp ne kadar üzülür ve yalnız hisseder tahmin edemezsin... Belki biraz ağlarım bile ve en kötüsü, Macoş’um olmadan buz gibi üşürüm 😢🧣",
+            onComplete: () => {
+              switchStage("stageQuiz");
+              loadQuizQuestion();
+            }
+          });
+        }, 1100);
+      } else {
+        pinAttempts++;
+        const { exact, misplaced } = getPinFeedback(currentPin, TARGET_PIN);
+        updatePinUI("error");
+        pinStatus.style.color = "#fca5a5";
+        mainCard.classList.add("shake");
+
+        const isCooldown = pinAttempts % 3 === 0;
+        const waitMs = isCooldown ? 3000 : 1100;
+
+        if (isCooldown) {
+          pinStatus.textContent = `3 yanlış oldu Macoş! ${exact} rakam doğru yerde, ${misplaced} rakamın yeri yanlış. 3 sn düşün bakalım...`;
+        } else {
+          pinStatus.textContent = `Yanlış şifre! ${exact} rakam doğru yerde, ${misplaced} rakamın yeri yanlış 🤭`;
+        }
+
+        setTimeout(() => {
+          mainCard.classList.remove("shake");
+          currentPin = "";
+          pinLocked = false;
+          renderKeypad(true);
+          updatePinUI();
+        }, waitMs);
+      }
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (!document.getElementById("stage1").classList.contains("active")) return;
+      if (e.key >= "0" && e.key <= "9") pressDigit(e.key);
+      if (e.key === "Backspace") deleteDigit();
+      if (e.key === "Enter" && currentPin.length === 4) checkPin();
+    });
+
+    /* ================= 2. PERDE: UYUM TESTİ ================= */
+    let currentQuizIdx = 0;
+    let penaltyScratchMinutes = 0;
+    let rewardScratchMinutes = 0;
+    let quizTransitioning = false;
+    let mathJokeRevealed = false;
+
+    const quizQuestionBox = document.getElementById("quizQuestionBox");
+    const quizInput = document.getElementById("quizInput");
+    const quizSubmitBtn = document.getElementById("quizSubmitBtn");
+    const quizFeedback = document.getElementById("quizFeedback");
+
+    function normalizeTr(str) {
+      return str
+        .trim()
+        .toLocaleLowerCase("tr-TR")
+        .replace(/ı/g, "i")
+        .replace(/İ/g, "i")
+        .replace(/\s+/g, " ");
+    }
+
+    function updateScratchBalanceUI() {
+      document.getElementById("scoreBalanceText").textContent =
+        `Ceza: +${penaltyScratchMinutes} dk • Ödül: +${rewardScratchMinutes} dk`;
+    }
+
+    function loadQuizQuestion() {
+      quizTransitioning = false;
+      mathJokeRevealed = false;
+      quizInput.value = "";
+      quizInput.disabled = false;
+      quizSubmitBtn.disabled = false;
+      updateScratchBalanceUI();
+
+      document.getElementById("quizProgress").textContent = `Soru ${currentQuizIdx + 1} / 3`;
+      quizFeedback.style.color = "#fde047";
+      quizFeedback.style.background = "transparent";
+      quizFeedback.textContent = "Cevabı yazıp onayla Macoş ✨";
+
+      if (currentQuizIdx === 0) {
+        quizQuestionBox.innerHTML = "1. Viyana’da görüp çok güldüğümüz o meşhur komik kelime neydi?";
+        quizInput.placeholder = "Kelimeyi buraya yaz...";
+      } else if (currentQuizIdx === 1) {
+        quizQuestionBox.innerHTML = "2. Damla’nın en sevdiği yemek hangisidir?";
+        quizInput.placeholder = "En sevdiği yemeği yaz...";
+      } else if (currentQuizIdx === 2) {
+        quizQuestionBox.innerHTML = `
+          <div>3. Son soru — aşağıdaki işlemin sonucunu bulunuz:</div>
+          <div class="math-formula">
+            ∫₀<sup>∞</sup> [ (sin(πx) · ζ(3) + <sup>7</sup>√149283) / (Γ(5/2) · ln(e<sup>√17</sup>)) ] dx × lim<sub>n→∞</sub> (1 + 2336/n)<sup>n/4</sup> = ?
+          </div>
+        `;
+        quizInput.placeholder = "Cevabı yazmak için kutuya tıkla...";
+      }
+    }
+
+    function revealMathJoke() {
+      if (currentQuizIdx === 2 && !mathJokeRevealed) {
+        mathJokeRevealed = true;
+        quizQuestionBox.innerHTML = "3. Şaka şaka 😄 1 + 1 kaç eder?";
+        quizInput.placeholder = "Cevabını buraya yaz...";
+      }
+    }
+
+    quizInput.addEventListener("focus", revealMathJoke);
+    quizInput.addEventListener("click", revealMathJoke);
+    quizInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        submitQuizAnswer();
+      }
+    });
+
+    function submitQuizAnswer() {
+      if (quizTransitioning) return;
+      const rawVal = quizInput.value;
+      const val = normalizeTr(rawVal);
+
+      if (!val) {
+        quizFeedback.style.color = "#fde047";
+        quizFeedback.textContent = "Boş geçmek yok Macoş, bir cevap yaz bakalım 🤭";
+        return;
+      }
+
+      let isCorrect = false;
+      let isMacitBonus = false;
+
+      if (currentQuizIdx === 0) {
+        isCorrect = val === "begabung";
+      } else if (currentQuizIdx === 1) {
+        const validFoods = [
+          "fette",
+          "yalanci",
+          "kaymakli kurabiye",
+          "humus",
+          "sarma",
+          "macit"
+        ];
+        isCorrect = validFoods.includes(val);
+        if (val === "macit") {
+          isMacitBonus = true;
+        }
+      } else if (currentQuizIdx === 2) {
+        isCorrect = val === "2" || val === "iki";
+      }
+
+      if (isCorrect) {
+        quizTransitioning = true;
+        quizInput.disabled = true;
+        quizSubmitBtn.disabled = true;
+
+        if (isMacitBonus) {
+          rewardScratchMinutes += 10;
+          updateScratchBalanceUI();
+          launchConfetti();
+          quizFeedback.style.color = "#fde047";
+          quizFeedback.style.background = "rgba(249, 115, 22, 0.24)";
+          quizFeedback.textContent = "🎉 DOĞRU CEVAP MACİT! Konfetiler patladı ve bu sefer Damoş’tan +10 dakika sırt kaşıma kazandın! 🧡";
+        } else {
+          quizFeedback.style.color = "#86efac";
+          quizFeedback.style.background = "rgba(34, 197, 94, 0.14)";
+          quizFeedback.textContent = "Aferin Macoş, tam isabet! 🧡";
+        }
+
+        const delay = isMacitBonus ? 2400 : 1200;
+        setTimeout(() => {
+          currentQuizIdx++;
+          if (currentQuizIdx < 3) {
+            loadQuizQuestion();
+          } else {
+            let summaryText = "";
+            if (rewardScratchMinutes > 0 && penaltyScratchMinutes > 0) {
+              summaryText = `Test bitti! Damoş'a +${penaltyScratchMinutes} dk ceza borcun, Damoş'tan da +${rewardScratchMinutes} dk sırt kaşıma ödülün birikti.`;
+            } else if (rewardScratchMinutes > 0) {
+              summaryText = `Test hatasız bitti ve üstüne Damoş'tan +${rewardScratchMinutes} dk sırt kaşıma ödülü kaptın!`;
+            } else if (penaltyScratchMinutes > 0) {
+              summaryText = `Test bitti ama Damoş'a toplam +${penaltyScratchMinutes} dk ekstra sırt kaşıma borcun birikti, unutulmadı 🤭`;
+            } else {
+              summaryText = "Testi tek hatasız geçtin, helal olsun Macoş!";
+            }
+
+            playTransition({
+              badge: "Ara Sahne • Uyum Onaylandı",
+              icon: "🧡✨",
+              title: "Damoş’u Gerçekten İyi Tanıyorsun",
+              message: `${summaryText} Şimdi hafta sonu konfor hazırlığına geçiyoruz...`,
+              onComplete: () => {
+                switchStage("stageCatch");
+                startGame();
+              }
+            });
+          }
+        }, delay);
+      } else {
+        penaltyScratchMinutes += 10;
+        updateScratchBalanceUI();
+        quizInput.value = "";
+        quizInput.focus();
+
+        mainCard.classList.add("shake");
+        setTimeout(() => mainCard.classList.remove("shake"), 500);
+
+        quizFeedback.style.color = "#fca5a5";
+        quizFeedback.style.background = "rgba(239, 68, 68, 0.16)";
+        quizFeedback.textContent = "Canoş bunu nasıl bilemezsin, ceza olarak +10 dakika ekstra sırt kaşıma eklendi";
+      }
+    }
+
+    /* ================= 3. PERDE: YAKALAMA OYUNU ================= */
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+    const scoreText = document.getElementById("scoreText");
+    const lastCatchText = document.getElementById("lastCatchText");
+    const progressBar = document.getElementById("progressBar");
+
+    const positiveItems = [
+      { emoji: "☕", label: "Fındıklı kahve" },
+      { emoji: "🧱", label: "LEGO yapma" },
+      { emoji: "📿", label: "Üç aylara uygun vakit" },
+      { emoji: "🐟", label: "Damoş'un pilavı & BALIK" },
+      { emoji: "💅", label: "Sırt kaşıma" },
+      { emoji: "💆‍♂️", label: "Masaj aleti" },
+      { emoji: "🎮", label: "Mobile Legends" },
+      { emoji: "🚿", label: "Sıcak duş" },
+      { emoji: "🔥", label: "Çalışan kombi" },
+      { emoji: "🦸‍♂️", label: "AVENGERS MARATONU" }
+    ];
+
+    const negativeItems = [
+      { emoji: "🥱", label: "Can sıkıntısı" },
+      { emoji: "📍", label: "Uzak kalma" },
+      { emoji: "🚫", label: "Öpüşememe" },
+      { emoji: "❌", label: "Sarılamama" },
+      { emoji: "😫", label: "Feci kaşınan sırt" },
+      { emoji: "🧍‍♂️", label: "Tek başına takılma" }
+    ];
+
+    let gameRunning = false;
+    let score = 0;
+    const TARGET_SCORE = 200;
+    let falling = [];
+    let popups = [];
+    let spawnTimer = 0;
+    let lastTime = 0;
+    let keys = { left: false, right: false };
+
+    const player = {
+      x: 180,
+      y: 315,
+      width: 74,
+      height: 28
+    };
+
+    function resizeCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = 360 * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      player.x = rect.width / 2;
+      player.y = 322;
+    }
+
+    function spawnItem() {
+      const rect = canvas.getBoundingClientRect();
+      const isGood = Math.random() < 0.56;
+      const pool = isGood ? positiveItems : negativeItems;
+      const chosen = pool[Math.floor(Math.random() * pool.length)];
+
+      const pillWidth = Math.min(rect.width - 24, Math.max(115, chosen.label.length * 7.8 + 42));
+      const minX = pillWidth / 2 + 8;
+      const maxX = rect.width - pillWidth / 2 - 8;
+
+      falling.push({
+        x: Math.random() * (maxX - minX) + minX,
+        y: -25,
+        width: pillWidth,
+        height: 30,
+        speed: 78 + Math.random() * 34,
+        good: isGood,
+        emoji: chosen.emoji,
+        label: chosen.label
+      });
+    }
+
+    function drawRoundedRect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function updateGame(timestamp) {
+      if (!gameRunning) return;
+      if (!lastTime) lastTime = timestamp;
+      const dt = (timestamp - lastTime) / 1000;
+      lastTime = timestamp;
+
+      const rect = canvas.getBoundingClientRect();
+      const cw = rect.width;
+      const ch = 360;
+
+      const moveSpeed = 270;
+      if (keys.left) player.x -= moveSpeed * dt;
+      if (keys.right) player.x += moveSpeed * dt;
+      player.x = Math.max(player.width / 2 + 6, Math.min(cw - player.width / 2 - 6, player.x));
+
+      spawnTimer += dt;
+      if (spawnTimer > 1.15) {
+        spawnItem();
+        spawnTimer = 0;
+      }
+
+      ctx.clearRect(0, 0, cw, ch);
+
+      ctx.strokeStyle = "rgba(250, 204, 21, 0.05)";
+      ctx.lineWidth = 1;
+      for (let gx = 0; gx < cw; gx += 36) {
+        ctx.beginPath();
+        ctx.moveTo(gx, 0);
+        ctx.lineTo(gx, ch);
+        ctx.stroke();
+      }
+
+      const px = player.x - player.width / 2;
+      const py = player.y - player.height / 2;
+      const grad = ctx.createLinearGradient(px, py, px + player.width, py);
+      grad.addColorStop(0, "#f97316");
+      grad.addColorStop(1, "#facc15");
+      ctx.fillStyle = grad;
+      drawRoundedRect(px, py, player.width, player.height, 14);
+      ctx.fill();
+
+      ctx.font = "18px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("🧡", player.x, player.y + 1);
+
+      for (let i = falling.length - 1; i >= 0; i--) {
+        const item = falling[i];
+        item.y += item.speed * dt;
+
+        const ix = item.x - item.width / 2;
+        const iy = item.y - item.height / 2;
+
+        ctx.fillStyle = item.good ? "rgba(249, 115, 22, 0.24)" : "rgba(239, 68, 68, 0.24)";
+        ctx.strokeStyle = item.good ? "#fbbf24" : "#f87171";
+        ctx.lineWidth = 1.4;
+        drawRoundedRect(ix, iy, item.width, item.height, 15);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#fffbeb";
+        ctx.font = "600 12px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.fillText(`${item.emoji} ${item.label}`, item.x, item.y + 0.5);
+
+        const hitX = Math.abs(item.x - player.x) < (item.width + player.width) / 2 - 8;
+        const hitY = Math.abs(item.y - player.y) < (item.height + player.height) / 2;
+
+        if (hitX && hitY) {
+          if (item.good) {
+            score = Math.min(TARGET_SCORE, score + 10);
+            lastCatchText.style.color = "#fde047";
+            lastCatchText.textContent = `+10 ${item.label}`;
+            popups.push({ x: player.x, y: player.y - 24, text: "+10", color: "#fde047", alpha: 1 });
+          } else {
+            score = Math.max(0, score - 15);
+            lastCatchText.style.color = "#fca5a5";
+            lastCatchText.textContent = `-15 ${item.label}!`;
+            popups.push({ x: player.x, y: player.y - 24, text: "-15", color: "#f87171", alpha: 1 });
+          }
+
+          scoreText.textContent = `Puan: ${score} / ${TARGET_SCORE}`;
+          progressBar.style.width = `${(score / TARGET_SCORE) * 100}%`;
+          falling.splice(i, 1);
+
+          if (score >= TARGET_SCORE) {
+            gameRunning = false;
+            lastCatchText.textContent = "Konfor %100!";
+            setTimeout(() => {
+              playTransition({
+                badge: "Ara Sahne • Duygusal Durum Raporu",
+                icon: "😢🥶",
+                title: "Her Şey Hazır Ama Bir Tek Macoş Eksik",
+                message: "Kombi de yansa, fındıklı kahve de sıcak olsa sen gelmezsen Damoş’un evi çok sessiz kalır. Çok yalnız hissederim, gözlerim dolar ve en kötüsü sabaha kadar üşürüm... Beni sensiz bırakma olur mu? 🥺",
+                onComplete: () => {
+                  switchStage("stageRepo");
+                  initRepoSimulation();
+                }
+              });
+            }, 1000);
+            return;
+          }
+          continue;
+        }
+
+        if (item.y > ch + 30) {
+          falling.splice(i, 1);
+        }
+      }
+
+      for (let i = popups.length - 1; i >= 0; i--) {
+        const p = popups[i];
+        p.y -= 24 * dt;
+        p.alpha -= 0.95 * dt;
+        if (p.alpha <= 0) {
+          popups.splice(i, 1);
+          continue;
+        }
+        ctx.globalAlpha = p.alpha;
+        ctx.fillStyle = p.color;
+        ctx.font = "800 15px sans-serif";
+        ctx.fillText(p.text, p.x, p.y);
+        ctx.globalAlpha = 1;
+      }
+
+      requestAnimationFrame(updateGame);
+    }
+
+    function startGame() {
+      resizeCanvas();
+      score = 0;
+      falling = [];
+      popups = [];
+      lastTime = 0;
+      gameRunning = true;
+      spawnItem();
+      requestAnimationFrame(updateGame);
+    }
+
+    function movePlayerFromClientX(clientX) {
+      const rect = canvas.getBoundingClientRect();
+      player.x = clientX - rect.left;
+    }
+
+    canvas.addEventListener("touchmove", (e) => {
+      e.preventDefault();
+      if (e.touches.length > 0) movePlayerFromClientX(e.touches[0].clientX);
+    }, { passive: false });
+
+    canvas.addEventListener("touchstart", (e) => {
+      if (e.touches.length > 0) movePlayerFromClientX(e.touches[0].clientX);
+    }, { passive: true });
+
+    canvas.addEventListener("mousemove", (e) => {
+      if (gameRunning) movePlayerFromClientX(e.clientX);
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") keys.left = true;
+      if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") keys.right = true;
+    });
+
+    document.addEventListener("keyup", (e) => {
+      if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") keys.left = false;
+      if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") keys.right = false;
+    });
+
+    /* ================= 4. PERDE: R.E.P.O. ACİL DURUM SİMÜLASYONU ================= */
+    let repoStep = 0;
+    let repoErrorIdx = 0;
+
+    const topSirens = document.getElementById("topSirens");
+    const repoCrew = document.getElementById("repoCrew");
+    const damosBot = document.getElementById("damosBot");
+    const damosTag = document.getElementById("damosTag");
+    const damosColdMarks = document.getElementById("damosColdMarks");
+    const damosMouth = document.getElementById("damosMouth");
+
+    const potholeErrors = [
+      "💥 GÜM! Macoş arabayı yine derin bir çukura soktun! Sırayı karıştırdın, hamleler sıfırlandı!",
+      "🚗🕳️ DİKKAT: Direksiyonu yine çukura kırdın! Önce ortamı ısıtmadan direkt hamle yaparsan Damoş donar, baştan dene!",
+      "🪳💥 R.E.P.O. KAZA RAPORU: Araç çukura girdi, hamam böcekleri savruldu! Adımları doğru sırayla uygula!"
+    ];
+
+    const repoActionsList = [
+      { id: 0, label: "🔥 Kombiyi Kökle" },
+      { id: 1, label: "💅 Tırnakları Devreye Sok" },
+      { id: 2, label: "🫂 Sıkıca Sarıl" },
+      { id: 99, label: "⏰ Sabah Alarmı Kur" }
+    ];
+
+    function setAlarmVisuals(isOn) {
+      if (isOn) {
+        topSirens.classList.add("active");
+        document.body.classList.add("alarm-active");
+        mainCard.classList.add("alarm-mode");
+      } else {
+        topSirens.classList.remove("active");
+        document.body.classList.remove("alarm-active");
+        mainCard.classList.remove("alarm-mode");
+      }
+    }
+
+    function resetDamosBotVisuals() {
+      repoCrew.classList.remove("hug-mode");
+      damosBot.classList.add("bot-shiver");
+      damosBot.classList.remove("bot-bounce");
+      damosColdMarks.innerHTML = `<text x="4" y="22" font-size="12">❄️</text><text x="63" y="20" font-size="11">⚡</text>`;
+      damosMouth.setAttribute("d", "M31 44 Q35 41 40 44 Q45 47 49 44");
+      damosTag.textContent = "Damoş Bot 🥶";
+    }
+
+    function initRepoSimulation() {
+      repoStep = 0;
+      setAlarmVisuals(true);
+      resetDamosBotVisuals();
+      updateRepoPills();
+      renderRepoButtons();
+      const status = document.getElementById("repoStatus");
+      status.style.color = "#fde047";
+      status.textContent = "🪳 Araç beklemede... İlk hamleni dikkatli seç Macoş!";
+    }
+
+    function updateRepoPills() {
+      for (let i = 1; i <= 3; i++) {
+        const pill = document.getElementById(`pill${i}`);
+        if (i <= repoStep) {
+          pill.classList.add("done");
+        } else {
+          pill.classList.remove("done");
+        }
+      }
+    }
+
+    function renderRepoButtons() {
+      const grid = document.getElementById("repoButtonsGrid");
+      const shuffled = [...repoActionsList];
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+
+      grid.innerHTML = "";
+      shuffled.forEach(act => {
+        const btn = document.createElement("button");
+        btn.className = "repo-btn";
+        btn.textContent = act.label;
+        if (act.id < repoStep && act.id !== 99) {
+          btn.classList.add("completed");
+          btn.disabled = true;
+        }
+        btn.onclick = () => handleRepoClick(act.id);
+        grid.appendChild(btn);
+      });
+    }
+
+    function handleRepoClick(actionId) {
+      const status = document.getElementById("repoStatus");
+
+      if (actionId === repoStep) {
+        repoStep++;
+        updateRepoPills();
+        renderRepoButtons();
+
+        if (repoStep === 1) {
+          damosBot.classList.remove("bot-shiver");
+          damosBot.classList.add("bot-bounce");
+          damosColdMarks.innerHTML = `<text x="63" y="20" font-size="11">⚡</text>`;
+          damosTag.textContent = "Damoş Bot 🔥";
+          status.style.color = "#86efac";
+          status.textContent = "🔥 Kombi son ayara köklendi, Damoş ısındı! Şimdi 2. adıma geç...";
+        } else if (repoStep === 2) {
+          damosColdMarks.innerHTML = `<text x="62" y="20" font-size="12">✨</text>`;
+          damosMouth.setAttribute("d", "M31 44 Q40 51 49 44");
+          damosTag.textContent = "Damoş Bot 😌";
+          status.style.color = "#86efac";
+          status.textContent = "💅 Tırnaklar tam kaşıma modunda devrede, sırt krizi çözüldü! Son adım...";
+        } else if (repoStep === 3) {
+          setAlarmVisuals(false);
+          repoCrew.classList.add("hug-mode");
+          damosColdMarks.innerHTML = "";
+          damosTag.textContent = "Damoş Bot 🧡";
+          status.style.color = "#86efac";
+          status.textContent = "🧡 Tehlike geçti! Damoş hem ısındı hem keyfi yerine geldi!";
+          setTimeout(() => {
+            switchStage("stageDecision");
+          }, 1650);
+        }
+      } else {
+        repoStep = 0;
+        resetDamosBotVisuals();
+        updateRepoPills();
+        renderRepoButtons();
+        mainCard.classList.add("shake");
+        repoCrew.classList.add("bot-crash");
+        setTimeout(() => {
+          mainCard.classList.remove("shake");
+          repoCrew.classList.remove("bot-crash");
+        }, 550);
+
+        status.style.color = "#fca5a5";
+        status.textContent = potholeErrors[repoErrorIdx % potholeErrors.length];
+        repoErrorIdx++;
+      }
+    }
+
+    /* ================= 5. PERDE: KAÇAN BUTON ================= */
+    const noBtn = document.getElementById("noBtn");
+    const yesBtn = document.getElementById("yesBtn");
+    const persuasionBox = document.getElementById("persuasionBox");
+
+    const persuasionLines = [
+      "Film seçimimi beğenmediysen değiştirebiliriz SEÇİM SENİN",
+      "Bak tırnaklarım tam kaşıma modunda",
+      "Çok güzel sarılırım ve ısıtırım iyi düşün bra",
+      "Dostum alarmsız uyancan full yatış",
+      "Gece korkarsam kime sarılcam ama 😢",
+      "Hâlâ mı Hayır? Damoş gerçekten çok üzülüp üşüyecek diyorum 🥶",
+      "Bak kaçıyorum yakalayamazsın ki Macoş 😜",
+      "Son direnişin bu, pes et artık canoş 🥺"
+    ];
+
+    let dodgeCount = 0;
+
+    function handleNoEscape(e) {
+      if (e) e.preventDefault();
+
+      if (dodgeCount < persuasionLines.length) {
+        persuasionBox.textContent = persuasionLines[dodgeCount];
+        persuasionBox.style.transform = "scale(1.03)";
+        setTimeout(() => persuasionBox.style.transform = "scale(1)", 260);
+
+        const yesScale = Math.min(1.45, 1 + (dodgeCount + 1) * 0.06);
+        yesBtn.style.transform = `scale(${yesScale})`;
+
+        const noScale = Math.max(0.76, 1 - dodgeCount * 0.03);
+        const margin = 24;
+        const maxW = document.documentElement.clientWidth - noBtn.offsetWidth - margin;
+        const maxH = document.documentElement.clientHeight - noBtn.offsetHeight - margin;
+
+        const nextX = Math.max(margin, Math.floor(Math.random() * maxW));
+        const nextY = Math.max(margin, Math.floor(Math.random() * maxH));
+
+        noBtn.style.position = "fixed";
+        noBtn.style.left = `${nextX}px`;
+        noBtn.style.top = `${nextY}px`;
+        noBtn.style.transform = `scale(${noScale})`;
+        noBtn.style.zIndex = "999";
+
+        dodgeCount++;
+      } else {
+        noBtn.style.transform = "scale(1)";
+        noBtn.textContent = "Tamam ikna oldum 🧡";
+        noBtn.style.background = "linear-gradient(135deg, #f97316, #facc15)";
+        noBtn.style.color = "#1c130d";
+        noBtn.style.border = "none";
+        noBtn.removeEventListener("mouseover", handleNoEscape);
+        noBtn.removeEventListener("touchstart", handleNoEscape);
+        noBtn.onclick = goToTicket;
+      }
+    }
+
+    noBtn.addEventListener("mouseover", handleNoEscape);
+    noBtn.addEventListener("touchstart", handleNoEscape, { passive: false });
+
+    function goToTicket() {
+      noBtn.style.display = "none";
+      playTransition({
+        badge: "Tehlike Geçti • Isınma Modu Aktif",
+        icon: "🥹🧡",
+        title: "Oh Be! Damoş Artık Üşümeyecek",
+        message: "Ne ağlamaya ne de üzülmeye gerek kalmadı Macoş, yalnızlık modu tamamen kapatıldı. VIP biletin hemen hazırlanıyor...",
+        onComplete: () => switchStage("stageTicket")
+      });
+    }
+
+    /* ================= 6. PERDE: BİLET & WHATSAPP ================= */
+    const waLink = document.getElementById("waLink");
+
+    function selectTime(choiceText, elementId) {
+      document.querySelectorAll(".time-option").forEach(el => el.classList.remove("selected"));
+      document.getElementById(elementId).classList.add("selected");
+
+      const message = `tm geliom kaptanım (${choiceText})`;
+      waLink.href = `https://api.whatsapp.com/send?text=${encodeURIComponent(message)}`;
+    }
+  </script>
+</body>
+</html>
